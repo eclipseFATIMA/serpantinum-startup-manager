@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "eclipsefatima.startup-manager",
+  "name": "@name",
+  "version": "1.0.0",
+  "description": "@description",
+  "authors": ["eclipsefatima"],
+  "license": "MIT",
+  "tags": ["startup", "autostart", "systemd", "services", "journalctl", "settings", "system"],
+  "serpantinum": ">=2.8.1",
+  "api": 1,
+  "icon": "󰑣",
+  "i18n": "i18n",
+  "permissions": ["exec", "clipboard"],
+  "programs": [
+    "python3",
+    { "name": "systemctl", "optional": true },
+    { "name": "journalctl", "optional": true }
+  ],
+  "main": "Main.qml",
+  "contributes": {
+    "settingsTabs": [
+      {
+        "id": "startup-manager",
+        "name": "@tab_name",
+        "icon": "󰑣",
+        "file": "StartupManagerTab.qml",
+        "keywords": "@tab_keywords"
+      }
+    ],
+    "settings": [
+      {
+        "key": "showSystemAutostart",
+        "type": "switch",
+        "label": "@s_show_system",
+        "description": "@s_show_system_desc",
+        "default": true
+      },
+      {
+        "key": "logLines",
+        "type": "number",
+        "label": "@s_log_lines",
+        "description": "@s_log_lines_desc",
+        "default": 40,
+        "min": 15,
+        "max": 150,
+        "step": 5
+      }
+    ]
+  }
+}
