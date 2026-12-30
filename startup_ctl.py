@@ -14,17 +14,39 @@ import shutil
 import subprocess
 import sys
 
-USER_AUTOSTART = os.path.expanduser("~/.config/autostart")
+XDG_CONFIG_HOME = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+USER_AUTOSTART = os.path.join(os.path.expanduser(XDG_CONFIG_HOME), "autostart")
 SYSTEM_AUTOSTART_DIRS = [
-    d for d in os.environ.get("XDG_CONFIG_DIRS", "/etc/xdg").split(":") if d
+    d for d in (os.environ.get("XDG_CONFIG_DIRS") or "/etc/xdg").split(":") if d
 ]
-APP_DIRS = [
-    os.path.expanduser("~/.local/share/applications"),
-    "/usr/local/share/applications",
-    "/usr/share/applications",
-    os.path.expanduser("~/.local/share/flatpak/exports/share/applications"),
-    "/var/lib/flatpak/exports/share/applications",
-]
+
+
+def _build_app_dirs():
+    raw = []
+    data_home = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+    raw.append(os.path.join(os.path.expanduser(data_home), "applications"))
+    data_dirs = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
+    for d in data_dirs.split(":"):
+        d = d.strip()
+        if d:
+            raw.append(os.path.join(os.path.expanduser(d), "applications"))
+    raw.extend([
+        "/usr/local/share/applications",
+        "/usr/share/applications",
+        os.path.expanduser("~/.local/share/flatpak/exports/share/applications"),
+        "/var/lib/flatpak/exports/share/applications",
+    ])
+    seen = set()
+    out = []
+    for p in raw:
+        norm = os.path.abspath(os.path.normpath(p))
+        if norm not in seen:
+            seen.add(norm)
+            out.append(norm)
+    return out
+
+
+APP_DIRS = _build_app_dirs()
 
 DESKTOP_ID_RE = re.compile(r"^[A-Za-z0-9._@+-]+\.desktop$")
 UNIT_RE = re.compile(r"^[A-Za-z0-9._@:\\-]+\.service$")
@@ -166,11 +188,12 @@ def collect_systemd_services():
             [systemctl, "--user", "list-unit-files", "--type=service", "--no-pager", "--no-legend"],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=6
         )
-        if r1.returncode == 0:
-            for line in r1.stdout.splitlines():
-                parts = line.split()
-                if len(parts) >= 2 and parts[0].endswith(".service"):
-                    unit_files[parts[0]] = parts[1]
+        if r1.returncode != 0:
+            return [], False
+        for line in r1.stdout.splitlines():
+            parts = line.split()
+            if len(parts) >= 2 and parts[0].endswith(".service"):
+                unit_files[parts[0]] = parts[1]
     except Exception:
         return [], False
 
@@ -180,7 +203,9 @@ def collect_systemd_services():
             [systemctl, "--user", "list-units", "--type=service", "--all", "--no-pager", "--no-legend", "--output=json"],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=6
         )
-        if r2.returncode == 0 and r2.stdout.strip():
+        if r2.returncode != 0:
+            return [], False
+        if r2.stdout.strip():
             data = json.loads(r2.stdout)
             if isinstance(data, list):
                 for row in data:
@@ -188,7 +213,7 @@ def collect_systemd_services():
                     if u.endswith(".service"):
                         runtime[u] = row
     except Exception:
-        pass
+        return [], False
 
     all_units = set(unit_files.keys()) | set(runtime.keys())
     services = []
@@ -386,18 +411,18 @@ def cmd_toggle_autostart(fid, enable):
 def cmd_add_autostart(from_desktop, name, exec_cmd, comment):
     os.makedirs(USER_AUTOSTART, exist_ok=True)
     if from_desktop:
-        real = os.path.realpath(from_desktop)
-        allowed_roots = [os.path.realpath(d) for d in APP_DIRS if os.path.isdir(d)]
-        if not any(real.startswith(r + os.sep) for r in allowed_roots) or not real.endswith(".desktop") or not os.path.isfile(real):
+        norm = os.path.abspath(os.path.normpath(from_desktop))
+        allowed_roots = [os.path.abspath(os.path.normpath(d)) for d in APP_DIRS if os.path.isdir(d)]
+        if not any(norm.startswith(r + os.sep) for r in allowed_roots) or not norm.endswith(".desktop") or not os.path.isfile(norm):
             out_json({"ok": False, "error": "Invalid application desktop file."})
             return 1
-        fid = os.path.basename(real)
+        fid = os.path.basename(norm)
         if not DESKTOP_ID_RE.match(fid):
             out_json({"ok": False, "error": "Invalid desktop filename."})
             return 1
         dst = os.path.join(USER_AUTOSTART, fid)
         try:
-            _update_desktop_flags(real, dst, True)
+            _update_desktop_flags(norm, dst, True)
         except OSError as e:
             out_json({"ok": False, "error": str(e)})
             return 1
@@ -504,6 +529,10 @@ def cmd_service_logs(unit, lines):
         )
     except Exception as e:
         out_json({"ok": False, "error": str(e)})
+        return 1
+    if res.returncode != 0:
+        err = (res.stderr or res.stdout or f"journalctl exited with status {res.returncode}").strip()
+        out_json({"ok": False, "unit": unit, "error": err})
         return 1
     text = (res.stdout or "").strip()
     out_json({"ok": True, "unit": unit, "logs": text})

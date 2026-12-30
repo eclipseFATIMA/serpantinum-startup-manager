@@ -31,6 +31,7 @@ PluginMain {
 
     property string activeLogsUnit: ""
     property string activeLogsText: ""
+    property string activeLogsError: ""
 
     property bool _unloading: false
     property int _refreshSeq: 0
@@ -41,7 +42,11 @@ PluginMain {
 
     function copyText(text) {
         var s = String(text || "");
-        if (s !== "" && plugin && canClipboard) plugin.clipboard.copy(s);
+        if (s !== "" && plugin && canClipboard) {
+            plugin.clipboard.copy(s);
+            return true;
+        }
+        return false;
     }
 
     function refresh() {
@@ -217,6 +222,7 @@ PluginMain {
         if (activeLogsUnit === u) {
             activeLogsUnit = "";
             activeLogsText = "";
+            activeLogsError = "";
             return;
         }
         fetchLogs(u);
@@ -228,26 +234,22 @@ PluginMain {
         if (!u) return;
         activeLogsUnit = u;
         activeLogsText = "";
+        activeLogsError = "";
         logsLoading = true;
         plugin.exec(
             ["python3", _helperPath(), "service-logs", "--unit", u, "--lines", String(logLines)],
             function(code, stdout) {
                 if (_unloading || activeLogsUnit !== u) return;
                 logsLoading = false;
-                if (code !== 0 || !stdout) {
-                    activeLogsText = plugin.t("logs_failed", "Could not load journal logs.");
+                var d = null;
+                try { d = JSON.parse(String(stdout || "").trim()); } catch (e) {}
+                if (code !== 0 || !d || !d.ok) {
+                    activeLogsText = "";
+                    activeLogsError = (d && d.error) ? String(d.error) : plugin.t("logs_failed", "Could not load journal logs.");
                     return;
                 }
-                try {
-                    var d = JSON.parse(String(stdout).trim());
-                    if (d && d.ok) {
-                        activeLogsText = String(d.logs || "");
-                    } else {
-                        activeLogsText = (d && d.error) ? String(d.error) : plugin.t("logs_failed", "Could not load journal logs.");
-                    }
-                } catch (e) {
-                    activeLogsText = plugin.t("logs_failed", "Could not load journal logs.");
-                }
+                activeLogsError = "";
+                activeLogsText = String(d.logs || "");
             }
         );
     }

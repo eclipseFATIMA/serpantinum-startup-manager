@@ -12,6 +12,7 @@ SettingsTab {
     readonly property real cardRadius: themeObj ? themeObj.borderRadius : 12
 
     readonly property bool canExec: mainObj ? mainObj.canExec : false
+    readonly property bool canClipboard: mainObj ? mainObj.canClipboard : false
     readonly property bool loading: mainObj ? mainObj.loading : false
     readonly property bool appsLoading: mainObj ? mainObj.appsLoading : false
     readonly property bool logsLoading: mainObj ? mainObj.logsLoading : false
@@ -125,7 +126,7 @@ SettingsTab {
         if (root.active && root.mainObj) root.mainObj.refresh();
     }
 
-    // 1. Header Card
+    // 1. Header card
     PluginCard {
         Layout.fillWidth: true
         implicitHeight: headerRow.implicitHeight + root.s(24)
@@ -146,7 +147,7 @@ SettingsTab {
                 PluginIcon {
                     anchors.centerIn: parent
                     text: "󰑣"
-                    font.pixelSize: root.s(20)
+                    font.pixelSize: Math.round(root.s(20))
                     color: root.themeObj ? root.themeObj.blue : "#89b4fa"
                 }
             }
@@ -157,9 +158,9 @@ SettingsTab {
 
                 PluginText {
                     Layout.fillWidth: true
-                    text: root.tr("header_title", "Startup & Services")
+                    text: root.tr("header_title", "Startup and services")
                     textFormat: Text.PlainText
-                    font.pixelSize: root.s(15)
+                    font.pixelSize: Math.round(root.s(15))
                     font.bold: true
                     elide: Text.ElideRight
                 }
@@ -168,7 +169,7 @@ SettingsTab {
                     Layout.fillWidth: true
                     text: root._summaryText()
                     textFormat: Text.PlainText
-                    font.pixelSize: root.s(12)
+                    font.pixelSize: Math.round(root.s(12))
                     color: root.counts.servicesFailed > 0
                         ? (root.themeObj ? root.themeObj.red : "#f38ba8")
                         : (root.themeObj ? root.themeObj.subtext0 : "#a6adc8")
@@ -176,45 +177,18 @@ SettingsTab {
                 }
             }
 
-            Rectangle {
-                implicitWidth: refRow.implicitWidth + root.s(20)
-                height: root.s(32)
-                radius: root.cardRadius
-                opacity: root.loading ? 0.6 : 1.0
-                color: refMouse.containsMouse
-                    ? (root.themeObj ? root.themeObj.surface2 : "#585b70")
-                    : (root.themeObj ? root.themeObj.surface1 : "#45475a")
-
-                Row {
-                    id: refRow
-                    anchors.centerIn: parent
-                    spacing: root.s(6)
-
-                    PluginIcon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "󰑐"
-                        font.pixelSize: root.s(14)
-                        color: root.themeObj ? root.themeObj.text : "#cdd6f4"
-                    }
-
-                    PluginText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: root.tr("refresh", "Refresh")
-                        textFormat: Text.PlainText
-                        font.pixelSize: root.s(12)
-                        font.bold: true
-                        color: root.themeObj ? root.themeObj.text : "#cdd6f4"
-                    }
-                }
-
-                MouseArea {
-                    id: refMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    enabled: root.canExec && !root.loading
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: if (root.mainObj) root.mainObj.refresh()
-                }
+            PluginButton {
+                icon: "󰑐"
+                text: root.tr("refresh", "Refresh")
+                implicitHeight: Math.round(root.s(32))
+                horizontalPadding: Math.round(root.s(12))
+                iconFontSize: Math.round(root.s(14))
+                textFontSize: Math.round(root.s(12))
+                enabled: root.canExec && !root.loading
+                opacity: enabled ? 1.0 : 0.6
+                accentColor: root.themeObj ? root.themeObj.surface1 : "#45475a"
+                textColor: root.themeObj ? root.themeObj.text : "#cdd6f4"
+                onClicked: if (root.mainObj) root.mainObj.refresh()
             }
         }
     }
@@ -234,7 +208,7 @@ SettingsTab {
 
             PluginIcon {
                 text: "󰀦"
-                font.pixelSize: root.s(16)
+                font.pixelSize: Math.round(root.s(16))
                 color: root.themeObj ? root.themeObj.red : "#f38ba8"
             }
 
@@ -242,14 +216,14 @@ SettingsTab {
                 Layout.fillWidth: true
                 text: root.errMsg
                 textFormat: Text.PlainText
-                font.pixelSize: root.s(12)
+                font.pixelSize: Math.round(root.s(12))
                 color: root.themeObj ? root.themeObj.red : "#f38ba8"
                 wrapMode: Text.WordWrap
             }
         }
     }
 
-    // 2. Navigation Tabs + Search + Add Controls
+    // 2. Navigation tabs + search + add controls
     PluginCard {
         visible: root.canExec
         Layout.fillWidth: true
@@ -262,223 +236,86 @@ SettingsTab {
             anchors.margins: root.s(12)
             spacing: root.s(10)
 
-            // Section switcher (Autostart / User Services)
+            // Section switcher (Autostart / User services)
             RowLayout {
                 Layout.fillWidth: true
                 spacing: root.s(8)
 
-                // Autostart tab
-                Rectangle {
+                PluginButton {
                     readonly property bool selected: root.section === "autostart"
                     Layout.fillWidth: true
-                    height: root.s(36)
-                    radius: root.cardRadius
-                    color: selected
+                    implicitHeight: Math.round(root.s(36))
+                    icon: "󰀻"
+                    text: root.tr("sec_autostart", "Autostart apps") + " (" + root.counts.autostartEnabled + "/" + root.counts.autostartTotal + ")"
+                    iconFontSize: Math.round(root.s(15))
+                    textFontSize: Math.round(root.s(12))
+                    accentColor: selected
                         ? (root.themeObj ? root.themeObj.blue : "#89b4fa")
-                        : (tabAutoMouse.containsMouse
-                            ? (root.themeObj ? root.themeObj.surface2 : "#585b70")
-                            : (root.themeObj ? root.themeObj.surface1 : "#45475a"))
-
-                    Row {
-                        anchors.centerIn: parent
-                        spacing: root.s(6)
-
-                        PluginIcon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: "󰀻"
-                            font.pixelSize: root.s(15)
-                            color: parent.parent.selected
-                                ? (root.themeObj ? root.themeObj.base : "#1e1e2e")
-                                : (root.themeObj ? root.themeObj.text : "#cdd6f4")
-                        }
-
-                        PluginText {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: root.tr("sec_autostart", "Autostart Apps") + " (" + root.counts.autostartEnabled + "/" + root.counts.autostartTotal + ")"
-                            textFormat: Text.PlainText
-                            font.pixelSize: root.s(12)
-                            font.bold: true
-                            color: parent.parent.selected
-                                ? (root.themeObj ? root.themeObj.base : "#1e1e2e")
-                                : (root.themeObj ? root.themeObj.text : "#cdd6f4")
-                        }
-                    }
-
-                    MouseArea {
-                        id: tabAutoMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.section = "autostart"
-                    }
+                        : (root.themeObj ? root.themeObj.surface1 : "#45475a")
+                    textColor: selected
+                        ? (root.themeObj ? root.themeObj.base : "#1e1e2e")
+                        : (root.themeObj ? root.themeObj.text : "#cdd6f4")
+                    onClicked: root.section = "autostart"
                 }
 
-                // Services tab
-                Rectangle {
+                PluginButton {
                     readonly property bool selected: root.section === "services"
                     Layout.fillWidth: true
-                    height: root.s(36)
-                    radius: root.cardRadius
-                    color: selected
+                    implicitHeight: Math.round(root.s(36))
+                    icon: "󰒓"
+                    text: root.tr("sec_services", "User services") + " (" + root.counts.servicesRunning + ")"
+                        + (root.counts.servicesFailed > 0 ? (" · " + root.counts.servicesFailed + "!") : "")
+                    iconFontSize: Math.round(root.s(15))
+                    textFontSize: Math.round(root.s(12))
+                    accentColor: selected
                         ? (root.themeObj ? root.themeObj.blue : "#89b4fa")
-                        : (tabSvcMouse.containsMouse
-                            ? (root.themeObj ? root.themeObj.surface2 : "#585b70")
-                            : (root.themeObj ? root.themeObj.surface1 : "#45475a"))
-
-                    Row {
-                        anchors.centerIn: parent
-                        spacing: root.s(6)
-
-                        PluginIcon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: "󰒓"
-                            font.pixelSize: root.s(15)
-                            color: parent.parent.selected
-                                ? (root.themeObj ? root.themeObj.base : "#1e1e2e")
-                                : (root.themeObj ? root.themeObj.text : "#cdd6f4")
-                        }
-
-                        PluginText {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: root.tr("sec_services", "User Services") + " (" + root.counts.servicesRunning + ")"
-                            textFormat: Text.PlainText
-                            font.pixelSize: root.s(12)
-                            font.bold: true
-                            color: parent.parent.selected
-                                ? (root.themeObj ? root.themeObj.base : "#1e1e2e")
-                                : (root.themeObj ? root.themeObj.text : "#cdd6f4")
-                        }
-
-                        Rectangle {
-                            visible: root.counts.servicesFailed > 0
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: root.s(8)
-                            height: root.s(8)
-                            radius: root.s(4)
-                            color: root.themeObj ? root.themeObj.red : "#f38ba8"
-                        }
-                    }
-
-                    MouseArea {
-                        id: tabSvcMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            root.section = "services";
-                            root.showAddPanel = false;
-                        }
+                        : (root.themeObj ? root.themeObj.surface1 : "#45475a")
+                    textColor: selected
+                        ? (root.themeObj ? root.themeObj.base : "#1e1e2e")
+                        : (root.counts.servicesFailed > 0
+                            ? (root.themeObj ? root.themeObj.red : "#f38ba8")
+                            : (root.themeObj ? root.themeObj.text : "#cdd6f4"))
+                    onClicked: {
+                        root.section = "services";
+                        root.showAddPanel = false;
                     }
                 }
             }
 
-            // Search bar + Add button (Autostart) or Filter chips (Services)
+            // Search bar + Add button
             RowLayout {
                 Layout.fillWidth: true
                 spacing: root.s(8)
 
-                Rectangle {
+                PluginInput {
+                    id: searchField
                     Layout.fillWidth: true
-                    height: root.s(34)
-                    radius: root.cardRadius
-                    color: root.themeObj ? root.themeObj.surface1 : "#45475a"
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: root.s(10)
-                        anchors.rightMargin: root.s(8)
-                        spacing: root.s(6)
-
-                        PluginIcon {
-                            text: "󰍉"
-                            font.pixelSize: root.s(14)
-                            color: root.themeObj ? root.themeObj.subtext0 : "#a6adc8"
-                        }
-
-                        TextInput {
-                            id: searchField
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            verticalAlignment: TextInput.AlignVCenter
-                            font.pixelSize: root.s(12)
-                            color: root.themeObj ? root.themeObj.text : "#cdd6f4"
-                            selectionColor: root.themeObj ? root.themeObj.blue : "#89b4fa"
-                            clip: true
-                            text: root.searchQuery
-                            onTextChanged: root.searchQuery = text
-
-                            PluginText {
-                                anchors.fill: parent
-                                verticalAlignment: Text.AlignVCenter
-                                visible: searchField.text === ""
-                                text: root.section === "autostart"
-                                    ? root.tr("search_autostart", "Filter startup apps...")
-                                    : root.tr("search_services", "Filter systemd user services...")
-                                textFormat: Text.PlainText
-                                font.pixelSize: root.s(12)
-                                color: root.themeObj ? root.themeObj.subtext0 : "#a6adc8"
-                            }
-                        }
-
-                        PluginIcon {
-                            visible: searchField.text !== ""
-                            text: "󰅖"
-                            font.pixelSize: root.s(13)
-                            color: root.themeObj ? root.themeObj.subtext0 : "#a6adc8"
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: searchField.text = ""
-                            }
-                        }
-                    }
+                    implicitHeight: Math.round(root.s(34))
+                    fontPixelSize: Math.round(root.s(12))
+                    placeholderText: root.section === "autostart"
+                        ? root.tr("search_autostart", "Filter startup apps...")
+                        : root.tr("search_services", "Filter systemd user services...")
+                    onTextChanged: root.searchQuery = text
                 }
 
-                // Add Startup App button
-                Rectangle {
+                PluginButton {
                     visible: root.section === "autostart"
-                    implicitWidth: addBtnRow.implicitWidth + root.s(20)
-                    height: root.s(34)
-                    radius: root.cardRadius
-                    color: root.showAddPanel
+                    icon: root.showAddPanel ? "󰅖" : "󰐕"
+                    text: root.showAddPanel ? root.tr("close", "Close") : root.tr("add_app", "Add")
+                    implicitHeight: Math.round(root.s(34))
+                    horizontalPadding: Math.round(root.s(12))
+                    iconFontSize: Math.round(root.s(14))
+                    textFontSize: Math.round(root.s(12))
+                    accentColor: root.showAddPanel
                         ? (root.themeObj ? root.themeObj.surface2 : "#585b70")
                         : (root.themeObj ? root.themeObj.blue : "#89b4fa")
-
-                    Row {
-                        id: addBtnRow
-                        anchors.centerIn: parent
-                        spacing: root.s(5)
-
-                        PluginIcon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: root.showAddPanel ? "󰅖" : "󰐕"
-                            font.pixelSize: root.s(14)
-                            color: root.showAddPanel
-                                ? (root.themeObj ? root.themeObj.text : "#cdd6f4")
-                                : (root.themeObj ? root.themeObj.base : "#1e1e2e")
-                        }
-
-                        PluginText {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: root.showAddPanel ? root.tr("close", "Close") : root.tr("add_app", "Add")
-                            textFormat: Text.PlainText
-                            font.pixelSize: root.s(12)
-                            font.bold: true
-                            color: root.showAddPanel
-                                ? (root.themeObj ? root.themeObj.text : "#cdd6f4")
-                                : (root.themeObj ? root.themeObj.base : "#1e1e2e")
-                        }
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            root.showAddPanel = !root.showAddPanel;
-                            if (root.showAddPanel && root.addMode === "apps" && root.mainObj) {
-                                root.mainObj.loadInstalledApps();
-                            }
+                    textColor: root.showAddPanel
+                        ? (root.themeObj ? root.themeObj.text : "#cdd6f4")
+                        : (root.themeObj ? root.themeObj.base : "#1e1e2e")
+                    onClicked: {
+                        root.showAddPanel = !root.showAddPanel;
+                        if (root.showAddPanel && root.addMode === "apps" && root.mainObj) {
+                            root.mainObj.loadInstalledApps();
                         }
                     }
                 }
@@ -498,49 +335,34 @@ SettingsTab {
                         { id: "failed", label: root.tr("f_failed", "Failed") + " (" + root.counts.servicesFailed + ")" }
                     ]
 
-                    Rectangle {
+                    PluginButton {
                         required property var modelData
                         readonly property bool selected: root.svcFilter === modelData.id
                         readonly property bool isFailWarn: modelData.id === "failed" && root.counts.servicesFailed > 0
 
                         Layout.fillWidth: true
-                        height: root.s(28)
-                        radius: root.cardRadius
-                        color: selected
+                        implicitHeight: Math.round(root.s(28))
+                        horizontalPadding: Math.round(root.s(8))
+                        text: modelData.label
+                        textFontSize: Math.round(root.s(11))
+                        accentColor: selected
                             ? (isFailWarn
                                 ? (root.themeObj ? root.themeObj.red : "#f38ba8")
                                 : (root.themeObj ? root.themeObj.blue : "#89b4fa"))
-                            : (chipMouse.containsMouse
-                                ? (root.themeObj ? root.themeObj.surface2 : "#585b70")
-                                : (root.themeObj ? root.themeObj.surface1 : "#45475a"))
-
-                        PluginText {
-                            anchors.centerIn: parent
-                            text: modelData.label
-                            textFormat: Text.PlainText
-                            font.pixelSize: root.s(11)
-                            font.bold: selected || isFailWarn
-                            color: selected
-                                ? (root.themeObj ? root.themeObj.base : "#1e1e2e")
-                                : (isFailWarn
-                                    ? (root.themeObj ? root.themeObj.red : "#f38ba8")
-                                    : (root.themeObj ? root.themeObj.text : "#cdd6f4"))
-                        }
-
-                        MouseArea {
-                            id: chipMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.svcFilter = modelData.id
-                        }
+                            : (root.themeObj ? root.themeObj.surface1 : "#45475a")
+                        textColor: selected
+                            ? (root.themeObj ? root.themeObj.base : "#1e1e2e")
+                            : (isFailWarn
+                                ? (root.themeObj ? root.themeObj.red : "#f38ba8")
+                                : (root.themeObj ? root.themeObj.text : "#cdd6f4"))
+                        onClicked: root.svcFilter = modelData.id
                     }
                 }
             }
         }
     }
 
-    // 3. Collapsible Add Startup App Panel
+    // 3. Collapsible add startup app panel
     PluginCard {
         visible: root.canExec && root.section === "autostart" && root.showAddPanel
         Layout.fillWidth: true
@@ -558,133 +380,64 @@ SettingsTab {
                 Layout.fillWidth: true
                 spacing: root.s(6)
 
-                Rectangle {
+                PluginButton {
                     readonly property bool selected: root.addMode === "apps"
                     Layout.fillWidth: true
-                    height: root.s(30)
-                    radius: root.cardRadius
-                    color: selected
+                    implicitHeight: Math.round(root.s(30))
+                    icon: "󰀻"
+                    text: root.tr("add_from_apps", "Installed apps")
+                    iconFontSize: Math.round(root.s(13))
+                    textFontSize: Math.round(root.s(11))
+                    accentColor: selected
                         ? (root.themeObj ? root.themeObj.blue : "#89b4fa")
                         : (root.themeObj ? root.themeObj.surface1 : "#45475a")
-
-                    Row {
-                        anchors.centerIn: parent
-                        spacing: root.s(5)
-                        PluginIcon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: "󰀻"
-                            font.pixelSize: root.s(13)
-                            color: parent.parent.selected ? (root.themeObj ? root.themeObj.base : "#1e1e2e") : (root.themeObj ? root.themeObj.text : "#cdd6f4")
-                        }
-                        PluginText {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: root.tr("add_from_apps", "Installed Apps")
-                            textFormat: Text.PlainText
-                            font.pixelSize: root.s(11)
-                            font.bold: true
-                            color: parent.parent.selected ? (root.themeObj ? root.themeObj.base : "#1e1e2e") : (root.themeObj ? root.themeObj.text : "#cdd6f4")
-                        }
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            root.addMode = "apps";
-                            if (root.mainObj) root.mainObj.loadInstalledApps();
-                        }
+                    textColor: selected
+                        ? (root.themeObj ? root.themeObj.base : "#1e1e2e")
+                        : (root.themeObj ? root.themeObj.text : "#cdd6f4")
+                    onClicked: {
+                        root.addMode = "apps";
+                        if (root.mainObj) root.mainObj.loadInstalledApps();
                     }
                 }
 
-                Rectangle {
+                PluginButton {
                     readonly property bool selected: root.addMode === "custom"
                     Layout.fillWidth: true
-                    height: root.s(30)
-                    radius: root.cardRadius
-                    color: selected
+                    implicitHeight: Math.round(root.s(30))
+                    icon: "󰆍"
+                    text: root.tr("add_custom_cmd", "Custom command")
+                    iconFontSize: Math.round(root.s(13))
+                    textFontSize: Math.round(root.s(11))
+                    accentColor: selected
                         ? (root.themeObj ? root.themeObj.blue : "#89b4fa")
                         : (root.themeObj ? root.themeObj.surface1 : "#45475a")
-
-                    Row {
-                        anchors.centerIn: parent
-                        spacing: root.s(5)
-                        PluginIcon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: "󰆍"
-                            font.pixelSize: root.s(13)
-                            color: parent.parent.selected ? (root.themeObj ? root.themeObj.base : "#1e1e2e") : (root.themeObj ? root.themeObj.text : "#cdd6f4")
-                        }
-                        PluginText {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: root.tr("add_custom_cmd", "Custom Command")
-                            textFormat: Text.PlainText
-                            font.pixelSize: root.s(11)
-                            font.bold: true
-                            color: parent.parent.selected ? (root.themeObj ? root.themeObj.base : "#1e1e2e") : (root.themeObj ? root.themeObj.text : "#cdd6f4")
-                        }
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.addMode = "custom"
-                    }
+                    textColor: selected
+                        ? (root.themeObj ? root.themeObj.base : "#1e1e2e")
+                        : (root.themeObj ? root.themeObj.text : "#cdd6f4")
+                    onClicked: root.addMode = "custom"
                 }
             }
 
-            // Mode A: Installed Applications picker
+            // Mode A: Installed applications picker
             ColumnLayout {
                 visible: root.addMode === "apps"
                 Layout.fillWidth: true
                 spacing: root.s(8)
 
-                Rectangle {
+                PluginInput {
+                    id: appSearchInput
                     Layout.fillWidth: true
-                    height: root.s(32)
-                    radius: root.cardRadius
-                    color: root.themeObj ? root.themeObj.surface1 : "#45475a"
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: root.s(10)
-                        anchors.rightMargin: root.s(8)
-                        spacing: root.s(6)
-
-                        PluginIcon {
-                            text: "󰍉"
-                            font.pixelSize: root.s(13)
-                            color: root.themeObj ? root.themeObj.subtext0 : "#a6adc8"
-                        }
-
-                        TextInput {
-                            id: appSearchInput
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            verticalAlignment: TextInput.AlignVCenter
-                            font.pixelSize: root.s(12)
-                            color: root.themeObj ? root.themeObj.text : "#cdd6f4"
-                            clip: true
-                            text: root.appSearchQuery
-                            onTextChanged: root.appSearchQuery = text
-
-                            PluginText {
-                                anchors.fill: parent
-                                verticalAlignment: Text.AlignVCenter
-                                visible: appSearchInput.text === ""
-                                text: root.tr("search_installed", "Search installed applications...")
-                                textFormat: Text.PlainText
-                                font.pixelSize: root.s(12)
-                                color: root.themeObj ? root.themeObj.subtext0 : "#a6adc8"
-                            }
-                        }
-                    }
+                    implicitHeight: Math.round(root.s(32))
+                    fontPixelSize: Math.round(root.s(12))
+                    placeholderText: root.tr("search_installed", "Search installed applications...")
+                    onTextChanged: root.appSearchQuery = text
                 }
 
                 PluginText {
                     visible: root.appsLoading
                     text: root.tr("loading_apps", "Scanning installed applications...")
                     textFormat: Text.PlainText
-                    font.pixelSize: root.s(11)
+                    font.pixelSize: Math.round(root.s(11))
                     color: root.themeObj ? root.themeObj.subtext0 : "#a6adc8"
                 }
 
@@ -726,18 +479,20 @@ SettingsTab {
 
                                         PluginText {
                                             Layout.fillWidth: true
+                                            Layout.minimumWidth: 0
                                             text: modelData.name
                                             textFormat: Text.PlainText
-                                            font.pixelSize: root.s(12)
+                                            font.pixelSize: Math.round(root.s(12))
                                             font.bold: true
                                             elide: Text.ElideRight
                                         }
 
                                         PluginText {
                                             Layout.fillWidth: true
+                                            Layout.minimumWidth: 0
                                             text: modelData.comment || modelData.exec
                                             textFormat: Text.PlainText
-                                            font.pixelSize: root.s(10)
+                                            font.pixelSize: Math.round(root.s(10))
                                             color: root.themeObj ? root.themeObj.subtext0 : "#a6adc8"
                                             elide: Text.ElideRight
                                         }
@@ -745,7 +500,7 @@ SettingsTab {
 
                                     PluginIcon {
                                         text: "󰐕"
-                                        font.pixelSize: root.s(15)
+                                        font.pixelSize: Math.round(root.s(15))
                                         color: root.themeObj ? root.themeObj.blue : "#89b4fa"
                                     }
                                 }
@@ -764,7 +519,7 @@ SettingsTab {
                 }
             }
 
-            // Mode B: Custom Command Form
+            // Mode B: Custom command form
             ColumnLayout {
                 visible: root.addMode === "custom"
                 Layout.fillWidth: true
@@ -774,61 +529,20 @@ SettingsTab {
                     Layout.fillWidth: true
                     spacing: root.s(8)
 
-                    Rectangle {
+                    PluginInput {
+                        id: customNameInput
                         Layout.fillWidth: true
-                        height: root.s(34)
-                        radius: root.cardRadius
-                        color: root.themeObj ? root.themeObj.surface1 : "#45475a"
-
-                        TextInput {
-                            id: customNameInput
-                            anchors.fill: parent
-                            anchors.leftMargin: root.s(10)
-                            anchors.rightMargin: root.s(10)
-                            verticalAlignment: TextInput.AlignVCenter
-                            font.pixelSize: root.s(12)
-                            color: root.themeObj ? root.themeObj.text : "#cdd6f4"
-                            clip: true
-
-                            PluginText {
-                                anchors.fill: parent
-                                verticalAlignment: Text.AlignVCenter
-                                visible: customNameInput.text === ""
-                                text: root.tr("custom_name_ph", "Entry name (e.g. Syncthing)")
-                                textFormat: Text.PlainText
-                                font.pixelSize: root.s(12)
-                                color: root.themeObj ? root.themeObj.subtext0 : "#a6adc8"
-                            }
-                        }
+                        implicitHeight: Math.round(root.s(34))
+                        fontPixelSize: Math.round(root.s(12))
+                        placeholderText: root.tr("custom_name_ph", "Entry name (e.g. Syncthing)")
                     }
 
-                    Rectangle {
+                    PluginInput {
+                        id: customExecInput
                         Layout.fillWidth: true
-                        height: root.s(34)
-                        radius: root.cardRadius
-                        color: root.themeObj ? root.themeObj.surface1 : "#45475a"
-
-                        TextInput {
-                            id: customExecInput
-                            anchors.fill: parent
-                            anchors.leftMargin: root.s(10)
-                            anchors.rightMargin: root.s(10)
-                            verticalAlignment: TextInput.AlignVCenter
-                            font.pixelSize: root.s(12)
-                            font.family: "monospace"
-                            color: root.themeObj ? root.themeObj.text : "#cdd6f4"
-                            clip: true
-
-                            PluginText {
-                                anchors.fill: parent
-                                verticalAlignment: Text.AlignVCenter
-                                visible: customExecInput.text === ""
-                                text: root.tr("custom_exec_ph", "Command (e.g. /usr/bin/app --tray)")
-                                textFormat: Text.PlainText
-                                font.pixelSize: root.s(12)
-                                color: root.themeObj ? root.themeObj.subtext0 : "#a6adc8"
-                            }
-                        }
+                        implicitHeight: Math.round(root.s(34))
+                        fontPixelSize: Math.round(root.s(12))
+                        placeholderText: root.tr("custom_exec_ph", "Command (e.g. /usr/bin/app --tray)")
                     }
                 }
 
@@ -836,67 +550,35 @@ SettingsTab {
                     Layout.fillWidth: true
                     spacing: root.s(8)
 
-                    Rectangle {
+                    PluginInput {
+                        id: customCommentInput
                         Layout.fillWidth: true
-                        height: root.s(34)
-                        radius: root.cardRadius
-                        color: root.themeObj ? root.themeObj.surface1 : "#45475a"
-
-                        TextInput {
-                            id: customCommentInput
-                            anchors.fill: parent
-                            anchors.leftMargin: root.s(10)
-                            anchors.rightMargin: root.s(10)
-                            verticalAlignment: TextInput.AlignVCenter
-                            font.pixelSize: root.s(12)
-                            color: root.themeObj ? root.themeObj.text : "#cdd6f4"
-                            clip: true
-
-                            PluginText {
-                                anchors.fill: parent
-                                verticalAlignment: Text.AlignVCenter
-                                visible: customCommentInput.text === ""
-                                text: root.tr("custom_desc_ph", "Optional description")
-                                textFormat: Text.PlainText
-                                font.pixelSize: root.s(12)
-                                color: root.themeObj ? root.themeObj.subtext0 : "#a6adc8"
-                            }
-                        }
+                        implicitHeight: Math.round(root.s(34))
+                        fontPixelSize: Math.round(root.s(12))
+                        placeholderText: root.tr("custom_desc_ph", "Optional description")
                     }
 
-                    Rectangle {
+                    PluginButton {
                         readonly property bool ready: customNameInput.text.trim() !== "" && customExecInput.text.trim() !== ""
-                        implicitWidth: createTxt.implicitWidth + root.s(24)
-                        height: root.s(34)
-                        radius: root.cardRadius
-                        color: ready
+                        text: root.tr("create_entry", "Add to startup")
+                        implicitHeight: Math.round(root.s(34))
+                        horizontalPadding: Math.round(root.s(14))
+                        textFontSize: Math.round(root.s(12))
+                        enabled: ready && root.busyKey === ""
+                        opacity: enabled ? 1.0 : 0.55
+                        accentColor: ready
                             ? (root.themeObj ? root.themeObj.blue : "#89b4fa")
                             : (root.themeObj ? root.themeObj.surface1 : "#45475a")
-
-                        PluginText {
-                            id: createTxt
-                            anchors.centerIn: parent
-                            text: root.tr("create_entry", "Add to Startup")
-                            textFormat: Text.PlainText
-                            font.pixelSize: root.s(12)
-                            font.bold: true
-                            color: parent.ready
-                                ? (root.themeObj ? root.themeObj.base : "#1e1e2e")
-                                : (root.themeObj ? root.themeObj.subtext0 : "#a6adc8")
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            enabled: parent.ready && root.busyKey === ""
-                            cursorShape: parent.ready ? Qt.PointingHandCursor : Qt.ArrowCursor
-                            onClicked: {
-                                if (root.mainObj) {
-                                    root.mainObj.addCustomAutostart(customNameInput.text, customExecInput.text, customCommentInput.text);
-                                    customNameInput.text = "";
-                                    customExecInput.text = "";
-                                    customCommentInput.text = "";
-                                    root.showAddPanel = false;
-                                }
+                        textColor: ready
+                            ? (root.themeObj ? root.themeObj.base : "#1e1e2e")
+                            : (root.themeObj ? root.themeObj.subtext0 : "#a6adc8")
+                        onClicked: {
+                            if (root.mainObj) {
+                                root.mainObj.addCustomAutostart(customNameInput.text, customExecInput.text, customCommentInput.text);
+                                customNameInput.text = "";
+                                customExecInput.text = "";
+                                customCommentInput.text = "";
+                                root.showAddPanel = false;
                             }
                         }
                     }
@@ -905,7 +587,7 @@ SettingsTab {
         }
     }
 
-    // 4A. Autostart Entries List
+    // 4A. Autostart entries list
     ColumnLayout {
         visible: root.canExec && root.section === "autostart"
         Layout.fillWidth: true
@@ -925,7 +607,7 @@ SettingsTab {
                 wrapMode: Text.WordWrap
                 text: root.tr("empty_autostart", "No startup entries match your filter.")
                 textFormat: Text.PlainText
-                font.pixelSize: root.s(12)
+                font.pixelSize: Math.round(root.s(12))
                 color: root.themeObj ? root.themeObj.subtext0 : "#a6adc8"
             }
         }
@@ -951,17 +633,20 @@ SettingsTab {
 
                     ColumnLayout {
                         Layout.fillWidth: true
+                        Layout.minimumWidth: 0
                         spacing: root.s(2)
 
                         RowLayout {
                             Layout.fillWidth: true
+                            Layout.minimumWidth: 0
                             spacing: root.s(6)
 
                             PluginText {
-                                Layout.maximumWidth: parent.width - srcBadge.width - root.s(10)
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 0
                                 text: autoCard.modelData.name
                                 textFormat: Text.PlainText
-                                font.pixelSize: root.s(13)
+                                font.pixelSize: Math.round(root.s(13))
                                 font.bold: true
                                 color: autoCard.modelData.enabled
                                     ? (root.themeObj ? root.themeObj.text : "#cdd6f4")
@@ -983,7 +668,7 @@ SettingsTab {
                                         ? root.tr("src_user", "User")
                                         : root.tr("src_system", "System")
                                     textFormat: Text.PlainText
-                                    font.pixelSize: root.s(10)
+                                    font.pixelSize: Math.round(root.s(10))
                                     color: root.themeObj ? root.themeObj.subtext0 : "#a6adc8"
                                 }
                             }
@@ -991,82 +676,50 @@ SettingsTab {
 
                         PluginText {
                             Layout.fillWidth: true
+                            Layout.minimumWidth: 0
                             visible: text !== ""
                             text: autoCard.modelData.comment || autoCard.modelData.exec
                             textFormat: Text.PlainText
-                            font.pixelSize: root.s(11)
+                            font.pixelSize: Math.round(root.s(11))
                             color: root.themeObj ? root.themeObj.subtext0 : "#a6adc8"
                             elide: Text.ElideRight
                         }
 
                         PluginText {
                             Layout.fillWidth: true
+                            Layout.minimumWidth: 0
                             visible: autoCard.modelData.comment !== "" && autoCard.modelData.exec !== ""
                             text: autoCard.modelData.exec
                             textFormat: Text.PlainText
-                            font.pixelSize: root.s(10)
-                            font.family: "monospace"
-                            color: root.themeObj ? root.themeObj.overlay1 : "#7f849c"
+                            font.pixelSize: Math.round(root.s(10))
+                            color: root.themeObj ? root.themeObj.subtext0 : "#a6adc8"
                             elide: Text.ElideRight
                         }
                     }
 
                     // Remove button (only for user-owned entries)
-                    Rectangle {
+                    PluginIconButton {
                         visible: autoCard.modelData.source === "user"
-                        width: root.s(30)
-                        height: root.s(30)
-                        radius: root.cardRadius
-                        color: delAutoMouse.containsMouse
-                            ? (root.themeObj ? root.themeObj.red : "#f38ba8")
-                            : (root.themeObj ? root.themeObj.surface1 : "#45475a")
-
-                        PluginIcon {
-                            anchors.centerIn: parent
-                            text: "󰩹"
-                            font.pixelSize: root.s(14)
-                            color: delAutoMouse.containsMouse
-                                ? (root.themeObj ? root.themeObj.base : "#1e1e2e")
-                                : (root.themeObj ? root.themeObj.red : "#f38ba8")
-                        }
-
-                        MouseArea {
-                            id: delAutoMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            enabled: root.busyKey === ""
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: if (root.mainObj) root.mainObj.removeAutostart(autoCard.modelData.id)
-                        }
+                        icon: "󰩹"
+                        size: Math.round(root.s(30))
+                        iconFontSize: Math.round(root.s(14))
+                        accentColor: root.themeObj ? root.themeObj.surface1 : "#45475a"
+                        textColor: root.themeObj ? root.themeObj.red : "#f38ba8"
+                        enabled: root.busyKey === ""
+                        onClicked: if (root.mainObj) root.mainObj.removeAutostart(autoCard.modelData.id)
                     }
 
-                    // Native-style pill switch
-                    Rectangle {
-                        width: root.s(42)
-                        height: root.s(24)
-                        radius: root.s(12)
-                        color: autoCard.modelData.enabled
-                            ? (root.themeObj ? root.themeObj.blue : "#89b4fa")
-                            : (root.themeObj ? root.themeObj.surface1 : "#45475a")
-
-                        Rectangle {
-                            width: root.s(18)
-                            height: root.s(18)
-                            radius: root.s(9)
-                            anchors.verticalCenter: parent.verticalCenter
-                            x: autoCard.modelData.enabled ? (parent.width - width - root.s(3)) : root.s(3)
-                            color: autoCard.modelData.enabled
-                                ? (root.themeObj ? root.themeObj.base : "#1e1e2e")
-                                : (root.themeObj ? root.themeObj.text : "#cdd6f4")
-
-                            Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            enabled: root.busyKey === ""
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: if (root.mainObj) root.mainObj.toggleAutostart(autoCard.modelData.id, !autoCard.modelData.enabled)
+                    // SDK PluginSwitch
+                    PluginSwitch {
+                        id: autoSwitch
+                        Layout.alignment: Qt.AlignVCenter
+                        enabled: root.busyKey === ""
+                        checked: autoCard.modelData.enabled
+                        accentColor: root.themeObj ? root.themeObj.blue : "#89b4fa"
+                        baseColor: root.themeObj ? root.themeObj.surface1 : "#45475a"
+                        onToggled: function(val) {
+                            if (root.mainObj) root.mainObj.toggleAutostart(autoCard.modelData.id, val);
+                            autoSwitch.checked = Qt.binding(function() { return autoCard.modelData.enabled; });
                         }
                     }
                 }
@@ -1074,7 +727,7 @@ SettingsTab {
         }
     }
 
-    // 4B. Systemd User Services List
+    // 4B. Systemd user services list
     ColumnLayout {
         visible: root.canExec && root.section === "services"
         Layout.fillWidth: true
@@ -1094,7 +747,7 @@ SettingsTab {
                 wrapMode: Text.WordWrap
                 text: root.tr("no_systemd", "systemd user session (systemctl --user) was not detected on this system.")
                 textFormat: Text.PlainText
-                font.pixelSize: root.s(12)
+                font.pixelSize: Math.round(root.s(12))
                 color: root.themeObj ? root.themeObj.subtext0 : "#a6adc8"
             }
         }
@@ -1113,7 +766,7 @@ SettingsTab {
                 wrapMode: Text.WordWrap
                 text: root.tr("empty_services", "No systemd user services match your filter.")
                 textFormat: Text.PlainText
-                font.pixelSize: root.s(12)
+                font.pixelSize: Math.round(root.s(12))
                 color: root.themeObj ? root.themeObj.subtext0 : "#a6adc8"
             }
         }
@@ -1143,7 +796,6 @@ SettingsTab {
                         Layout.fillWidth: true
                         spacing: root.s(10)
 
-                        // Status indicator dot
                         Rectangle {
                             width: root.s(9)
                             height: root.s(9)
@@ -1153,22 +805,24 @@ SettingsTab {
 
                         ColumnLayout {
                             Layout.fillWidth: true
+                            Layout.minimumWidth: 0
                             spacing: root.s(2)
 
                             RowLayout {
                                 Layout.fillWidth: true
+                                Layout.minimumWidth: 0
                                 spacing: root.s(6)
 
                                 PluginText {
                                     Layout.fillWidth: true
+                                    Layout.minimumWidth: 0
                                     text: svcCard.modelData.name
                                     textFormat: Text.PlainText
-                                    font.pixelSize: root.s(13)
+                                    font.pixelSize: Math.round(root.s(13))
                                     font.bold: true
                                     elide: Text.ElideRight
                                 }
 
-                                // Runtime state pill
                                 Rectangle {
                                     implicitWidth: stPillTxt.implicitWidth + root.s(12)
                                     height: root.s(18)
@@ -1180,13 +834,12 @@ SettingsTab {
                                         anchors.centerIn: parent
                                         text: svcCard.modelData.subState || svcCard.modelData.activeState
                                         textFormat: Text.PlainText
-                                        font.pixelSize: root.s(10)
+                                        font.pixelSize: Math.round(root.s(10))
                                         font.bold: svcCard.modelData.isActive || svcCard.modelData.isFailed
                                         color: svcCard.stColor
                                     }
                                 }
 
-                                // Unit file state pill
                                 Rectangle {
                                     implicitWidth: ufPillTxt.implicitWidth + root.s(12)
                                     height: root.s(18)
@@ -1198,7 +851,7 @@ SettingsTab {
                                         anchors.centerIn: parent
                                         text: svcCard.modelData.unitFileState
                                         textFormat: Text.PlainText
-                                        font.pixelSize: root.s(10)
+                                        font.pixelSize: Math.round(root.s(10))
                                         color: svcCard.modelData.isEnabled
                                             ? (root.themeObj ? root.themeObj.blue : "#89b4fa")
                                             : (root.themeObj ? root.themeObj.subtext0 : "#a6adc8")
@@ -1208,10 +861,11 @@ SettingsTab {
 
                             PluginText {
                                 Layout.fillWidth: true
+                                Layout.minimumWidth: 0
                                 visible: svcCard.modelData.description !== ""
                                 text: svcCard.modelData.description
                                 textFormat: Text.PlainText
-                                font.pixelSize: root.s(11)
+                                font.pixelSize: Math.round(root.s(11))
                                 color: root.themeObj ? root.themeObj.subtext0 : "#a6adc8"
                                 elide: Text.ElideRight
                             }
@@ -1223,176 +877,73 @@ SettingsTab {
                         Layout.fillWidth: true
                         spacing: root.s(6)
 
-                        // Start / Stop
-                        Rectangle {
-                            implicitWidth: runActRow.implicitWidth + root.s(16)
-                            height: root.s(26)
-                            radius: root.cardRadius
-                            color: runActMouse.containsMouse
-                                ? (root.themeObj ? root.themeObj.surface2 : "#585b70")
-                                : (root.themeObj ? root.themeObj.surface1 : "#45475a")
-
-                            Row {
-                                id: runActRow
-                                anchors.centerIn: parent
-                                spacing: root.s(4)
-                                PluginIcon {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: svcCard.modelData.isActive ? "󰓛" : "󰐊"
-                                    font.pixelSize: root.s(12)
-                                    color: svcCard.modelData.isActive
-                                        ? (root.themeObj ? root.themeObj.red : "#f38ba8")
-                                        : (root.themeObj ? root.themeObj.green : "#a6e3a1")
-                                }
-                                PluginText {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: svcCard.modelData.isActive ? root.tr("act_stop", "Stop") : root.tr("act_start", "Start")
-                                    textFormat: Text.PlainText
-                                    font.pixelSize: root.s(11)
-                                    font.bold: true
-                                }
-                            }
-
-                            MouseArea {
-                                id: runActMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                enabled: root.busyKey === ""
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: if (root.mainObj) root.mainObj.serviceAction(svcCard.modelData.unit, svcCard.modelData.isActive ? "stop" : "start")
-                            }
+                        PluginButton {
+                            icon: svcCard.modelData.isActive ? "󰓛" : "󰐊"
+                            text: svcCard.modelData.isActive ? root.tr("act_stop", "Stop") : root.tr("act_start", "Start")
+                            implicitHeight: Math.round(root.s(26))
+                            horizontalPadding: Math.round(root.s(10))
+                            iconFontSize: Math.round(root.s(12))
+                            textFontSize: Math.round(root.s(11))
+                            accentColor: root.themeObj ? root.themeObj.surface1 : "#45475a"
+                            textColor: svcCard.modelData.isActive
+                                ? (root.themeObj ? root.themeObj.red : "#f38ba8")
+                                : (root.themeObj ? root.themeObj.green : "#a6e3a1")
+                            enabled: root.busyKey === ""
+                            onClicked: if (root.mainObj) root.mainObj.serviceAction(svcCard.modelData.unit, svcCard.modelData.isActive ? "stop" : "start")
                         }
 
-                        // Restart
-                        Rectangle {
-                            implicitWidth: rstRow.implicitWidth + root.s(16)
-                            height: root.s(26)
-                            radius: root.cardRadius
-                            color: rstMouse.containsMouse
-                                ? (root.themeObj ? root.themeObj.surface2 : "#585b70")
-                                : (root.themeObj ? root.themeObj.surface1 : "#45475a")
-
-                            Row {
-                                id: rstRow
-                                anchors.centerIn: parent
-                                spacing: root.s(4)
-                                PluginIcon {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: "󰜉"
-                                    font.pixelSize: root.s(12)
-                                    color: root.themeObj ? root.themeObj.blue : "#89b4fa"
-                                }
-                                PluginText {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: root.tr("act_restart", "Restart")
-                                    textFormat: Text.PlainText
-                                    font.pixelSize: root.s(11)
-                                    font.bold: true
-                                }
-                            }
-
-                            MouseArea {
-                                id: rstMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                enabled: root.busyKey === ""
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: if (root.mainObj) root.mainObj.serviceAction(svcCard.modelData.unit, "restart")
-                            }
+                        PluginButton {
+                            icon: "󰜉"
+                            text: root.tr("act_restart", "Restart")
+                            implicitHeight: Math.round(root.s(26))
+                            horizontalPadding: Math.round(root.s(10))
+                            iconFontSize: Math.round(root.s(12))
+                            textFontSize: Math.round(root.s(11))
+                            accentColor: root.themeObj ? root.themeObj.surface1 : "#45475a"
+                            textColor: root.themeObj ? root.themeObj.text : "#cdd6f4"
+                            enabled: root.busyKey === ""
+                            onClicked: if (root.mainObj) root.mainObj.serviceAction(svcCard.modelData.unit, "restart")
                         }
 
-                        // Enable / Disable autostart
-                        Rectangle {
+                        PluginButton {
                             visible: svcCard.modelData.canToggleEnable
-                            implicitWidth: enRow.implicitWidth + root.s(16)
-                            height: root.s(26)
-                            radius: root.cardRadius
-                            color: enMouse.containsMouse
-                                ? (root.themeObj ? root.themeObj.surface2 : "#585b70")
-                                : (root.themeObj ? root.themeObj.surface1 : "#45475a")
-
-                            Row {
-                                id: enRow
-                                anchors.centerIn: parent
-                                spacing: root.s(4)
-                                PluginIcon {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: "󰐥"
-                                    font.pixelSize: root.s(12)
-                                    color: svcCard.modelData.isEnabled
-                                        ? (root.themeObj ? root.themeObj.blue : "#89b4fa")
-                                        : (root.themeObj ? root.themeObj.subtext0 : "#a6adc8")
-                                }
-                                PluginText {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: svcCard.modelData.isEnabled
-                                        ? root.tr("act_disable", "Disable")
-                                        : root.tr("act_enable", "Enable")
-                                    textFormat: Text.PlainText
-                                    font.pixelSize: root.s(11)
-                                    font.bold: true
-                                }
-                            }
-
-                            MouseArea {
-                                id: enMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                enabled: root.busyKey === ""
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: if (root.mainObj) root.mainObj.serviceAction(svcCard.modelData.unit, svcCard.modelData.isEnabled ? "disable" : "enable")
-                            }
+                            icon: "󰐥"
+                            text: svcCard.modelData.isEnabled
+                                ? root.tr("act_disable", "Disable")
+                                : root.tr("act_enable", "Enable")
+                            implicitHeight: Math.round(root.s(26))
+                            horizontalPadding: Math.round(root.s(10))
+                            iconFontSize: Math.round(root.s(12))
+                            textFontSize: Math.round(root.s(11))
+                            accentColor: root.themeObj ? root.themeObj.surface1 : "#45475a"
+                            textColor: svcCard.modelData.isEnabled
+                                ? (root.themeObj ? root.themeObj.blue : "#89b4fa")
+                                : (root.themeObj ? root.themeObj.text : "#cdd6f4")
+                            enabled: root.busyKey === ""
+                            onClicked: if (root.mainObj) root.mainObj.serviceAction(svcCard.modelData.unit, svcCard.modelData.isEnabled ? "disable" : "enable")
                         }
 
                         Item { Layout.fillWidth: true }
 
-                        // Journal logs toggle
-                        Rectangle {
+                        PluginButton {
                             visible: root.hasJournalctl
-                            implicitWidth: logBtnRow.implicitWidth + root.s(16)
-                            height: root.s(26)
-                            radius: root.cardRadius
-                            color: svcCard.logsOpen
+                            icon: "󰈙"
+                            text: root.tr("act_logs", "Logs")
+                            implicitHeight: Math.round(root.s(26))
+                            horizontalPadding: Math.round(root.s(10))
+                            iconFontSize: Math.round(root.s(12))
+                            textFontSize: Math.round(root.s(11))
+                            accentColor: svcCard.logsOpen
                                 ? (root.themeObj ? root.themeObj.blue : "#89b4fa")
-                                : (logBtnMouse.containsMouse
-                                    ? (root.themeObj ? root.themeObj.surface2 : "#585b70")
-                                    : (root.themeObj ? root.themeObj.surface1 : "#45475a"))
-
-                            Row {
-                                id: logBtnRow
-                                anchors.centerIn: parent
-                                spacing: root.s(4)
-                                PluginIcon {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: "󰈙"
-                                    font.pixelSize: root.s(12)
-                                    color: svcCard.logsOpen
-                                        ? (root.themeObj ? root.themeObj.base : "#1e1e2e")
-                                        : (root.themeObj ? root.themeObj.text : "#cdd6f4")
-                                }
-                                PluginText {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: root.tr("act_logs", "Logs")
-                                    textFormat: Text.PlainText
-                                    font.pixelSize: root.s(11)
-                                    font.bold: true
-                                    color: svcCard.logsOpen
-                                        ? (root.themeObj ? root.themeObj.base : "#1e1e2e")
-                                        : (root.themeObj ? root.themeObj.text : "#cdd6f4")
-                                }
-                            }
-
-                            MouseArea {
-                                id: logBtnMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: if (root.mainObj) root.mainObj.toggleLogs(svcCard.modelData.unit)
-                            }
+                                : (root.themeObj ? root.themeObj.surface1 : "#45475a")
+                            textColor: svcCard.logsOpen
+                                ? (root.themeObj ? root.themeObj.base : "#1e1e2e")
+                                : (root.themeObj ? root.themeObj.text : "#cdd6f4")
+                            onClicked: if (root.mainObj) root.mainObj.toggleLogs(svcCard.modelData.unit)
                         }
                     }
 
-                    // Expandable Journal Log Viewer
+                    // Expandable journal log viewer
                     Rectangle {
                         visible: svcCard.logsOpen
                         Layout.fillWidth: true
@@ -1412,57 +963,47 @@ SettingsTab {
 
                                 PluginText {
                                     Layout.fillWidth: true
+                                    Layout.minimumWidth: 0
                                     text: "journalctl --user -u " + svcCard.modelData.unit
                                     textFormat: Text.PlainText
-                                    font.pixelSize: root.s(10)
-                                    font.family: "monospace"
+                                    font.pixelSize: Math.round(root.s(10))
                                     color: root.themeObj ? root.themeObj.subtext0 : "#a6adc8"
                                     elide: Text.ElideRight
                                 }
 
-                                Rectangle {
+                                PluginButton {
                                     visible: root.mainObj && root.mainObj.activeLogsText !== ""
-                                    implicitWidth: cpRow.implicitWidth + root.s(14)
-                                    height: root.s(22)
-                                    radius: root.cardRadius
-                                    color: root.copiedLogs
+                                    icon: root.copiedLogs ? "󰄬" : "󰆏"
+                                    text: root.copiedLogs ? root.tr("copied", "Copied") : root.tr("copy", "Copy")
+                                    implicitHeight: Math.round(root.s(24))
+                                    horizontalPadding: Math.round(root.s(9))
+                                    iconFontSize: Math.round(root.s(11))
+                                    textFontSize: Math.round(root.s(10))
+                                    enabled: root.canClipboard
+                                    opacity: root.canClipboard ? 1.0 : 0.5
+                                    accentColor: root.copiedLogs
                                         ? (root.themeObj ? root.themeObj.green : "#a6e3a1")
                                         : (root.themeObj ? root.themeObj.base : "#1e1e2e")
-
-                                    Row {
-                                        id: cpRow
-                                        anchors.centerIn: parent
-                                        spacing: root.s(4)
-                                        PluginIcon {
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            text: root.copiedLogs ? "󰄬" : "󰆏"
-                                            font.pixelSize: root.s(11)
-                                            color: root.copiedLogs
-                                                ? (root.themeObj ? root.themeObj.base : "#1e1e2e")
-                                                : (root.themeObj ? root.themeObj.text : "#cdd6f4")
-                                        }
-                                        PluginText {
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            text: root.copiedLogs ? root.tr("copied", "Copied") : root.tr("copy", "Copy")
-                                            textFormat: Text.PlainText
-                                            font.pixelSize: root.s(10)
-                                            font.bold: true
-                                            color: root.copiedLogs
-                                                ? (root.themeObj ? root.themeObj.base : "#1e1e2e")
-                                                : (root.themeObj ? root.themeObj.text : "#cdd6f4")
-                                        }
-                                    }
-
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            if (root.mainObj) root.mainObj.copyText(root.mainObj.activeLogsText);
+                                    textColor: root.copiedLogs
+                                        ? (root.themeObj ? root.themeObj.base : "#1e1e2e")
+                                        : (root.themeObj ? root.themeObj.text : "#cdd6f4")
+                                    onClicked: {
+                                        if (root.mainObj && root.mainObj.copyText(root.mainObj.activeLogsText)) {
                                             root.copiedLogs = true;
                                             copiedTimer.restart();
                                         }
                                     }
                                 }
+                            }
+
+                            PluginText {
+                                visible: !root.canClipboard && root.mainObj && root.mainObj.activeLogsText !== ""
+                                Layout.fillWidth: true
+                                wrapMode: Text.WordWrap
+                                text: root.tr("err_no_clipboard", "Allow clipboard permission to copy logs.")
+                                textFormat: Text.PlainText
+                                font.pixelSize: Math.round(root.s(10))
+                                color: root.themeObj ? root.themeObj.subtext0 : "#a6adc8"
                             }
 
                             Flickable {
@@ -1479,13 +1020,16 @@ SettingsTab {
                                     wrapMode: Text.WrapAnywhere
                                     text: root.logsLoading
                                         ? root.tr("logs_loading", "Loading logs...")
-                                        : ((root.mainObj && root.mainObj.activeLogsText !== "")
-                                            ? root.mainObj.activeLogsText
-                                            : root.tr("logs_empty", "No recent journal entries for this service."))
+                                        : ((root.mainObj && root.mainObj.activeLogsError !== "")
+                                            ? root.mainObj.activeLogsError
+                                            : ((root.mainObj && root.mainObj.activeLogsText !== "")
+                                                ? root.mainObj.activeLogsText
+                                                : root.tr("logs_empty", "No recent journal entries for this service.")))
                                     textFormat: Text.PlainText
-                                    font.pixelSize: root.s(10)
-                                    font.family: "monospace"
-                                    color: root.themeObj ? root.themeObj.text : "#cdd6f4"
+                                    font.pixelSize: Math.round(root.s(10))
+                                    color: (root.mainObj && root.mainObj.activeLogsError !== "")
+                                        ? (root.themeObj ? root.themeObj.red : "#f38ba8")
+                                        : (root.themeObj ? root.themeObj.text : "#cdd6f4")
                                 }
                             }
                         }
