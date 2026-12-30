@@ -1,0 +1,61 @@
+{
+  "name": "Startup & Services Manager",
+  "description": "Manage XDG autostart applications and systemd user services right inside Serpantinum Settings: toggle autostart apps, add installed apps or custom commands, start/stop/restart units, and inspect journalctl logs.",
+  "tab_name": "Startup",
+  "tab_keywords": "startup autostart apps services systemd user unit daemon journalctl logs boot login",
+
+  "s_show_system": "Show system autostart entries",
+  "s_show_system_desc": "Include entries from /etc/xdg/autostart alongside your personal ~/.config/autostart entries.",
+  "s_log_lines": "Journal log lines",
+  "s_log_lines_desc": "How many recent lines to fetch when opening a service's journalctl logs.",
+
+  "header_title": "Startup & Services",
+  "refresh": "Refresh",
+  "loading": "Loading startup entries and services...",
+  "sum_autostart": "in autostart",
+  "sum_running": "services running",
+  "sum_failed": "failed",
+
+  "sec_autostart": "Autostart Apps",
+  "sec_services": "User Services",
+  "search_autostart": "Filter startup apps...",
+  "search_services": "Filter systemd user services...",
+  "add_app": "Add",
+  "close": "Close",
+
+  "add_from_apps": "Installed Apps",
+  "add_custom_cmd": "Custom Command",
+  "search_installed": "Search installed applications...",
+  "loading_apps": "Scanning installed applications...",
+  "custom_name_ph": "Entry name (e.g. Syncthing)",
+  "custom_exec_ph": "Command (e.g. /usr/bin/app --tray)",
+  "custom_desc_ph": "Optional description",
+  "create_entry": "Add to Startup",
+
+  "empty_autostart": "No startup entries match your filter.",
+  "src_user": "User",
+  "src_system": "System",
+
+  "f_all": "All",
+  "f_active": "Running",
+  "f_enabled": "Enabled",
+  "f_failed": "Failed",
+  "no_systemd": "systemd user session (systemctl --user) was not detected on this system.",
+  "empty_services": "No systemd user services match your filter.",
+
+  "act_start": "Start",
+  "act_stop": "Stop",
+  "act_restart": "Restart",
+  "act_enable": "Enable",
+  "act_disable": "Disable",
+  "act_logs": "Logs",
+  "logs_loading": "Loading logs...",
+  "logs_empty": "No recent journal entries for this service.",
+  "logs_failed": "Could not load journal logs.",
+  "copy": "Copy",
+  "copied": "Copied",
+
+  "err_no_exec": "Allow the exec permission to inspect and manage startup apps and user services.",
+  "err_load_failed": "Could not read startup apps and services.",
+  "err_action_failed": "Could not complete the requested action."
+}
