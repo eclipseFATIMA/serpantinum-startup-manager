@@ -1,5 +1,5 @@
 {
-  "name": "Startup & Services Manager",
+  "name": "Startup & services manager",
   "description": "Manage XDG autostart applications and systemd user services right inside Serpantinum Settings: toggle autostart apps, add installed apps or custom commands, start/stop/restart units, and inspect journalctl logs.",
   "tab_name": "Startup",
   "tab_keywords": "startup autostart apps services systemd user unit daemon journalctl logs boot login",
@@ -9,28 +9,28 @@
   "s_log_lines": "Journal log lines",
   "s_log_lines_desc": "How many recent lines to fetch when opening a service's journalctl logs.",
 
-  "header_title": "Startup & Services",
+  "header_title": "Startup and services",
   "refresh": "Refresh",
   "loading": "Loading startup entries and services...",
   "sum_autostart": "in autostart",
   "sum_running": "services running",
   "sum_failed": "failed",
 
-  "sec_autostart": "Autostart Apps",
-  "sec_services": "User Services",
+  "sec_autostart": "Autostart apps",
+  "sec_services": "User services",
   "search_autostart": "Filter startup apps...",
   "search_services": "Filter systemd user services...",
   "add_app": "Add",
   "close": "Close",
 
-  "add_from_apps": "Installed Apps",
-  "add_custom_cmd": "Custom Command",
+  "add_from_apps": "Installed apps",
+  "add_custom_cmd": "Custom command",
   "search_installed": "Search installed applications...",
   "loading_apps": "Scanning installed applications...",
   "custom_name_ph": "Entry name (e.g. Syncthing)",
   "custom_exec_ph": "Command (e.g. /usr/bin/app --tray)",
   "custom_desc_ph": "Optional description",
-  "create_entry": "Add to Startup",
+  "create_entry": "Add to startup",
 
   "empty_autostart": "No startup entries match your filter.",
   "src_user": "User",
@@ -56,6 +56,7 @@
   "copied": "Copied",
 
   "err_no_exec": "Allow the exec permission to inspect and manage startup apps and user services.",
+  "err_no_clipboard": "Allow clipboard permission to copy logs.",
   "err_load_failed": "Could not read startup apps and services.",
   "err_action_failed": "Could not complete the requested action."
 }
